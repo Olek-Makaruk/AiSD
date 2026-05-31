@@ -18,9 +18,9 @@ def search_naive(W: str, S: str):
     for m in range(len(S) - len(W) + 1):
         match = True
         for i in range(len(W)):
+            counter += 1
             if S[m + i] != W[i]:
                 match = False
-                counter += 1
                 break
 
         if match:
@@ -35,14 +35,25 @@ def rabin_karp(W: str, S: str):
     hW = hash(W, N)
 
     found = []
-    counter = 0
+    char_comps = 0
+    collisions = 0
     for m in range(M - N + 1):
         hS = hash(S[m:m+N], N)
         if hS == hW:
-            counter += 1
-            if S[m:m+N] == W:
+
+            match = True
+            for i in range(N):
+                char_comps += 1
+                if S[m+i] != W[i]:
+                    match = False
+                    break
+
+            if match:
                 found.append(m)
-    return found, len(found), counter - len(found)
+            else:
+                collisions += 1
+
+    return found, len(found), char_comps, collisions
 
 def hash(word, N):
     d = 256 
@@ -60,7 +71,8 @@ def rabin_karp_rh(W: str, S: str):
     hW = hash(W, N)
 
     found = []
-    counter = 0
+    char_comps = 0
+    collisions = 0
 
     h = 1
     for _ in range(N-1):  # N - jak wyżej - długość wzorca
@@ -69,18 +81,33 @@ def rabin_karp_rh(W: str, S: str):
     m = 0
     hS = hash(S[m:m+N], N)
     if hS == hW:
-        counter += 1
-        if S[m:m+N] == W:
+        match = True
+        for i in range(N):
+            char_comps += 1
+            if S[m+i] != W[i]:
+                match = False
+                break
+        if match:
             found.append(m)
+        else:
+            collisions += 1
 
     for m in range(1, M - N + 1):
         hS = (d * (hS - ord(S[m - 1]) * h) + ord(S[m + N - 1])) % q
         if hS == hW:
-            counter += 1
-            if S[m:m+N] == W:
-                found.append(m)
+            match = True
+            for i in range(N):
+                char_comps += 1
+                if S[m+i] != W[i]:
+                    match = False
+                    break
 
-    return found, len(found), counter - len(found)
+            if match:
+                found.append(m)
+            else:
+                collisions += 1
+
+    return found, len(found), char_comps, collisions
 
 
 def main():
@@ -98,15 +125,15 @@ def main():
     
     # print("RabinKarp:")
     t_start = time.perf_counter()
-    res, word_count, collision_count = rabin_karp(wzorzec, S)
+    res, word_count, char_comp_count, collision_count = rabin_karp(wzorzec, S)
     t_stop = time.perf_counter()
-    print(f"{word_count};{collision_count};{(t_stop - t_start):.7f}") 
+    print(f"{word_count};{char_comp_count};{collision_count};{(t_stop - t_start):.7f}") 
 
     # print("RabinKarp z rolling hash:")
     t_start = time.perf_counter()
-    res, word_count, collision_count = rabin_karp_rh(wzorzec, S)
+    res, word_count, char_comp_count, collision_count = rabin_karp_rh(wzorzec, S)
     t_stop = time.perf_counter()
-    print(f"{word_count};{collision_count};{(t_stop - t_start):.7f}")
+    print(f"{word_count};{char_comp_count};{collision_count};{(t_stop - t_start):.7f}") 
 
 if __name__ == "__main__":
     main()
