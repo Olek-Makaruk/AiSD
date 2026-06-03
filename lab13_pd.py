@@ -40,6 +40,8 @@ def change_cost_pd(P: str, T: str):
 
     for x in range(i+1):
         for y in range(j+1):
+            if x == 0 and y == 0:
+                continue
             insert_cost = 1 + D[x][y-1]
             delete_cost = 1 + D[x-1][y]
             swap_cost = D[x-1][y-1] + (P[x]!=T[y])
@@ -47,15 +49,15 @@ def change_cost_pd(P: str, T: str):
             min_cost = min(insert_cost, delete_cost, swap_cost)
             D[x][y] = min_cost
 
-            if min_cost == insert_cost:
-                parent[x][y] = 'I'
-            elif min_cost == delete_cost:
-                parent[x][y] = 'D'
-            elif min_cost == swap_cost:
+            if min_cost == swap_cost:       # zmiana kolejnosci w if-else powoduje zmianę kolejności w ścieżce
                 if P[x] != T[y]:
                     parent[x][y] = 'R'
                 else:
                     parent[x][y] = 'M'
+            elif min_cost == delete_cost:
+                parent[x][y] = 'D'
+            elif min_cost == insert_cost:
+                parent[x][y] = 'I'
 
     # odtwarzanie sciezki
     path = []
@@ -63,6 +65,8 @@ def change_cost_pd(P: str, T: str):
     x = i
     y = j
     while current != 'X':
+        if x < 0 or y < 0:
+            break
         path.append(current)
         if current == 'I':
             y -= 1
@@ -76,33 +80,33 @@ def change_cost_pd(P: str, T: str):
             current = parent[x][y]
 
     path.reverse()
-    path = str(path)
+    path = "".join(path)
 
     return D[-1][-1], path
 
 def main():
-    P = ' kot'
-    T = ' koń'
+    # P = ' kot'
+    # T = ' koń'
 
-    t_start = time.perf_counter()
-    koszt = change_cost(P, T)
-    t_stop = time.perf_counter()
+    # t_start = time.perf_counter()
+    # koszt = change_cost(P, T)
+    # t_stop = time.perf_counter()
 
-    print(f"Koszt: {koszt}, czas obliczeń: {(t_stop - t_start):.7f}")
+    # print(f"Koszt: {koszt}, czas obliczeń: {(t_stop - t_start):.7f}")
 
-    P =  ' kot'
-    T = ' pies'
+    # P =  ' kot'
+    # T = ' pies'
 
-    t_start = time.perf_counter()
-    koszt = change_cost(P, T)
-    t_stop = time.perf_counter()
+    # t_start = time.perf_counter()
+    # koszt = change_cost(P, T)
+    # t_stop = time.perf_counter()
 
-    print(f"Koszt: {koszt}, czas obliczeń: {(t_stop - t_start):.7f}")
+    # print(f"Koszt: {koszt}, czas obliczeń: {(t_stop - t_start):.7f}")
 
-    # pd
+    # # pd
 
-    P = ' kot'
-    T = ' koń'
+    # P = ' kot'
+    # T = ' koń'
 
     P = ' thou shalt not'
     T = ' you should not'
@@ -112,15 +116,21 @@ def main():
     t_stop = time.perf_counter()
 
     print(f"Koszt: {koszt}, sciezka: {sciezka} czas obliczeń: {(t_stop - t_start):.7f}")
+    print(sciezka)
+    print("DRMMMMMIRMRMMMM")
 
-    P =  ' kot'
-    T = ' pies'
+    x = [0, 1]
+    y = x[-5]
 
-    t_start = time.perf_counter()
-    koszt, sciezka = change_cost_pd(P, T)
-    t_stop = time.perf_counter()
 
-    print(f"Koszt: {koszt}, czas obliczeń: {(t_stop - t_start):.7f}")
+    # P =  ' kot'
+    # T = ' pies'
+
+    # t_start = time.perf_counter()
+    # koszt, sciezka = change_cost_pd(P, T)
+    # t_stop = time.perf_counter()
+
+    # print(f"Koszt: {koszt}, sciezka: {sciezka} czas obliczeń: {(t_stop - t_start):.7f}")
 
 
 
